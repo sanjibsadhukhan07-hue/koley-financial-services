@@ -50,6 +50,12 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
     doc.text(data.subtitle + '  |  ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), M, 34);
 
+    if(data.customer){
+      doc.setTextColor(...GOLD); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text('PREPARED FOR', W - M, 14, { align: 'right' });
+      doc.setTextColor(255, 255, 255); doc.setFontSize(14);
+      doc.text(doc.splitTextToSize(data.customer, 80).slice(0, 2), W - M, 21, { align: 'right' });
+    }
+
     let y = 54;
     const section = (t) => { doc.setTextColor(...ORANGE); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text(t.toUpperCase(), M, y); y += 9; };
     section('Your inputs');
@@ -104,14 +110,21 @@
   }
 
   document.querySelectorAll('.calc-card').forEach(card => {
+    const nameBox = document.createElement('input');
+    nameBox.type = 'text'; nameBox.maxLength = 60; nameBox.placeholder = 'Customer name (shown on PDF)';
+    nameBox.setAttribute('aria-label', 'Customer name for PDF');
+    nameBox.style.cssText = 'margin-top:16px;width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;';
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm'; btn.textContent = 'Download PDF';
-    btn.style.marginTop = '16px'; btn.style.width = '100%';
+    btn.style.marginTop = '10px'; btn.style.width = '100%';
     btn.addEventListener('click', () => {
       if(!window.jspdf){ alert('PDF library could not load. Please check your internet connection and try again.'); return; }
       const d = readCard(card);
-      build(d).save('Koley-' + d.title.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.pdf');
+      d.customer = nameBox.value.trim();
+      const slug = t => t.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      build(d).save('Koley-' + slug(d.title) + (d.customer ? '-' + slug(d.customer) : '') + '.pdf');
     });
+    card.appendChild(nameBox);
     card.appendChild(btn);
   });
 })();
